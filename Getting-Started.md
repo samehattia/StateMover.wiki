@@ -25,6 +25,14 @@ make
 export PATH="$PATH:/home/$USER/StateMover/Scripts"
 ```
 
+## Infrastructure
+StateMover consists of the following tools/IPs:
+* StateMover console: the StateMover user interface
+* StateConfig: the StateMover backend responsible for reading and writing the hardware state
+* CSR-SIM: the StateMover backend responsible for reading and writing the simulator state
+* Interruption Logic and TI wrappers: IPs for *safely* stopping the design
+* StateReveal: a tool that detects the presence of *buried state* and adds the required capture logic
+
 ## Preparing the Design and Generating Required Files
 This section describes the steps that need to be done before using StateMover. They include adding the interruption logic and TI wrappers that are needed for safely stopping the design, and using StateReveal for designs with *buried* state.
 
