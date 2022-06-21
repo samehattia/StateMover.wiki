@@ -48,7 +48,7 @@ This section describes the steps that need to be done before using StateMover. T
 
 ### Invoking StateReveal Tool
 * If the task has fully registered BRAMs or pipelined DSPs, StateReveal should be invoked before implementing the design
-* After synthesiss is complete, generate a synthesized netlist (The synthesized netlist is automatically generated using the vivado_synth.tcl script described in the Examples section)
+* After synthesiss is complete, generate a synthesized netlist (The synthesized netlist is automatically generated using the vivado_synth.tcl script described in the Tutorials page)
 ```tcl
 # You can generate the synthesized netlist for the entire design
 write_verilog -force $outputDir/${projName}_syn_netlist.v
@@ -60,10 +60,9 @@ write_verilog -force $outputDir/${projName}_syn_netlist.v -cell $taskName
 $(StateMover_PATH)/StateReveal/insert_capture_registers.py $(projName)_syn_netlist.v $(taskName) > StateReveal_report
 ```
 * StateReveal generates a modified netlist named $(projName)_syn_netlist_new.v that should be resynthesized and implemented.
-* Check the Examples section as it contain scripts that simplifies most of these previous steps
 
 ### Generating Required Files
-* After implementing the design, we need to generate some files needed by StateMover (These files are automatically generated using the vivado_impl.tcl script described in the Examples section)
+* After implementing the design, we need to generate some files needed by StateMover (These files are automatically generated using the vivado_impl.tcl script described in the Tutorials page)
 ```tcl
 # Generate the implementation netlist used ofr simulation
 write_verilog -force ${projName}_impl_netlist.v -mode funcsim
