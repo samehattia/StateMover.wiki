@@ -187,19 +187,19 @@ bash$ vsim -pli $(StateMover_PATH)/CSR_SIM/csr_sim.sl sys_tb ...
 ```
 
 ### Reading and writing simulator state
-* To dump the simulation state of the task, use
+* To dump the simulation state of the task, trigger the dump signal which is part of the ILC procedures
 ```tcl
 vsim> force sys_tb.dump 1, 0 10
 vsim> run 10 us
 ```
-* This will interrupt the task and triggers the `sys_tb.save` signal
+* This will interrupt the task and trigger the `sys_tb.save` signal
 * Once the `sys_tb.save` signal is triggered, CSR_SIM generates the CP file named `sim_state.dump` which contains the simulation state of the task
-* To load the hardware state into the simulation, use
+* To load the hardware state into the simulation, trigger the load signal which is part of the ILC procedures
 ```tcl
 vsim> force sys_tb.load 1, 0 10
 vsim> run 10 us
 ```
-* This will interrupt the task and triggers the `sys_tb.restore` signal 
+* This will interrupt the task and trigger the `sys_tb.restore` signal 
 * Once the `sys_tb.restore` signal is triggered, CSR_SIM loads the task state from the CP file named `hw_state.dump`
 * If the design is already stopped (i.e. using the breakpoint logic), you can directly trigger the save and restore signals
 
