@@ -62,7 +62,7 @@ $(StateMover_PATH)/StateReveal/insert_capture_registers.py $(projName)_syn_netli
 * StateReveal generates a modified netlist named $(projName)_syn_netlist_new.v that should be resynthesized and implemented.
 
 ### Generating Required Files
-* After implementing the design, we need to generate some files needed by StateMover (These files are automatically generated using the vivado_impl.tcl script described in the Tutorials page)
+* After implementing the design, generate files needed by StateMover (These files are automatically generated using the vivado_impl.tcl script described in the Tutorials page)
 ```tcl
 # Generate the implementation netlist used ofr simulation
 write_verilog -force ${projName}_impl_netlist.v -mode funcsim
@@ -72,4 +72,69 @@ source $StateMoverPath/Scripts/get_ram_location.tcl > $outputDir/top.rl
 write_debug_probes -force $outputDir/top.ltx
 write_bitstream -force -logic_location_file top.bit
 ```
+
+### Configuring the StateMover Console
+* Before starting the StateMover console, you can create the SM_Param.tcl file to configure it
+* This file overwrites the default configuration of the StateMover Console
+* Here is a snippet of the default configuration
+```tcl
+# Default Parameters
+set DEVICE_NAME "xcku040_0"
+
+set TASK_NAME ""
+set DESIGN_PATH "."
+
+set FULL_BITSTREAM "$DESIGN_PATH/top.bit"
+set FULL_PROBES "$DESIGN_PATH/top.ltx"
+
+set FULL_LOCAL_BITSTREAM "$DESIGN_PATH/top_modified.bit"
+
+set PARTIAL_BITSTREAM [glob -nocomplain "$DESIGN_PATH/*_partial.bit"]
+set PARTIAL_PROBES [glob -nocomplain "$DESIGN_PATH/*_partial.ltx"]
+
+set PARTIAL_CLEAR_BITSTREAM [glob -nocomplain "$DESIGN_PATH/*_partial_clear.bit"]
+set PARTIAL_CLEAR_PROBES [glob -nocomplain "$DESIGN_PATH/*_partial_clear.ltx"]
+
+set LOGIC_LOCATION_FILE "$DESIGN_PATH/top.ll"
+set RAM_LOCATION_FILE "$DESIGN_PATH/top.rl"
+
+set READBACK_FILE "top.rdbk"
+
+set USER_VIO_INSTANCE "inst_vio_1"
+set USER_VIO_SIGNAL "valid_counter"
+
+# A DRAM page is 2KB. PAGE_COUNT should be divisible by 16
+set DRAM_START_ADDRESS 0
+set DRAM_PAGE_COUNT 1024
+```
+* The user can overwrite any of the default parameters in the SM_Param.tcl file
+* Here is a snippet from the SM_Param.tcl file used in the counter tutorial to change the path of the generated files and the task name
+```tcl
+set DESIGN_PATH "./counter"
+set TASK_NAME "inst_count"
+```
+
+### Configuring CSR_SIM
+* Before starting a simulation augmented with CSR_SIM, you should create the param.txt file
+* The first line of the file should contain the name of the task
+* The second and the third line should contain the signals that invoke saving and restoring the state which is defined in the ILC procedures added in the testbench
+* Here is a snippet from the param.txt file used in the counter tutorial
+```tcl
+sys_tb.uut.inst_count
+sys_tb.save
+sys_tb.restore
+```
+
+## Using the StateMover Flow
+This section describes how to use the StateMover framework. This includes steps to set a breakpoint, move the design state from the hardware to a simulator, and move the design state from the simulator to the hardware.
+
+### Starting the StateMover console
+* Open StateMover Console 
+```shell
+StateMover
+```
+* This command should be run in the same directory that contains the SM_param.tcl file
+* This command will open a Vivado tcl console and source our StateMover tcl script
+
+### Programming the FPGA and setting a breakpoint
 
