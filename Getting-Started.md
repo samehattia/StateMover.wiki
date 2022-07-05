@@ -10,19 +10,19 @@ The StateMover flow is tested on an Ubuntu machine on which the following comman
 
 * Clone the StateMover repo
 ```shell
-cd ~
-git clone https://github.com/samehattia/StateMover.git
+bash$ cd ~
+bash$ git clone https://github.com/samehattia/StateMover.git
 ```
 
 * Compile CSR_SIM
 ```shell
-cd ~/StateMover/CSR_SIM/
-make
+bash$ cd ~/StateMover/CSR_SIM/
+bash$ make
 ```
 
 * Add StateMover to the path
 ```shell
-export PATH="$PATH:/home/$USER/StateMover/Scripts"
+bash$ export PATH="$PATH:/home/$USER/StateMover/Scripts"
 ```
 
 
@@ -51,26 +51,26 @@ This section describes the steps that need to be done before using StateMover. T
 * After synthesiss is complete, generate a synthesized netlist (The synthesized netlist is automatically generated using the vivado_synth.tcl script described in the Tutorials page)
 ```tcl
 # You can generate the synthesized netlist for the entire design
-write_verilog -force $outputDir/${projName}_syn_netlist.v
+vivado% write_verilog -force $outputDir/${projName}_syn_netlist.v
 # OR just the task (a must for partial reconfiguration)
-write_verilog -force $outputDir/${projName}_syn_netlist.v -cell $taskName
+vivado% write_verilog -force $outputDir/${projName}_syn_netlist.v -cell $taskName
 ```
 * Invoke StateReveal
 ```shell
-$(StateMover_PATH)/StateReveal/insert_capture_registers.py $(projName)_syn_netlist.v $(taskName) > StateReveal_report
+bash$ $(StateMover_PATH)/StateReveal/insert_capture_registers.py $(projName)_syn_netlist.v $(taskName) > StateReveal_report
 ```
 * StateReveal generates a modified netlist named $(projName)_syn_netlist_new.v that should be resynthesized and implemented.
 
 ### Generating Required Files
-* After implementing the design, generate files needed by StateMover (These files are automatically generated using the vivado_impl.tcl script described in the Tutorials page)
+* After the design is implemented, generate files needed by StateMover (These files are automatically generated using the vivado_impl.tcl script described in the Tutorials page)
 ```tcl
 # Generate the implementation netlist used ofr simulation
-write_verilog -force ${projName}_impl_netlist.v -mode funcsim
+vivado% write_verilog -force ${projName}_impl_netlist.v -mode funcsim
 # Generate the RL file
-source $StateMoverPath/Scripts/get_ram_location.tcl > $outputDir/top.rl
+vivado% source $StateMoverPath/Scripts/get_ram_location.tcl > $outputDir/top.rl
 # Generate the bitstream and the LL file
-write_debug_probes -force $outputDir/top.ltx
-write_bitstream -force -logic_location_file top.bit
+vivado% write_debug_probes -force $outputDir/top.ltx
+vivado% write_bitstream -force -logic_location_file top.bit
 ```
 
 ### Configuring the StateMover Console
@@ -131,10 +131,33 @@ This section describes how to use the StateMover framework. This includes steps 
 ### Starting the StateMover console
 * Open StateMover Console 
 ```shell
-StateMover
+bash$ StateMover
 ```
 * This command should be run in the same directory that contains the SM_param.tcl file
 * This command will open a Vivado tcl console and source our StateMover tcl script
 
 ### Programming the FPGA and setting a breakpoint
+* Program the FPGA using the StateMover (SM) Console or using Vivado
+```tcl
+SM% program
+```
+* When the FPGA is programmed, the task is initially stopped (the task clocks are initially disabled by the IL)
+* Before enabling the clocks, set a breakpoint so that the task will run until the breakpoint is reached
+```tcl
+SM% set_breakpoint XXXX_XXXX
+```
+* The set_breakpoint command takes an 8-digit hex number (32-bit)
+* The default breakpoint logic in the IL is a simple counter that starts counting after the task clocks are enabled and can be controlled by a user-defined signal
+* For example, `set_breakpoint 0000_000A` will stop the task after 10 cycles or 10 events (user-defined signal goes high for 10 cycles)
+* If you do not want to set any breakpoints (i.e. let the task run freely), use
+```tcl
+SM% set_breakpoint FFFF_FFFF
+```
+* After setting the breakpoint (or using `set_breakpoint FFFF_FFFF`), enable the task clocks
+```tcl
+SM% run
+```
+
+
+
 
