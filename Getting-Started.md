@@ -4,6 +4,10 @@
   * StateMover is tested with Vivado 2018.3
 * Pyverilog (See https://github.com/PyHDI/Pyverilog)
   * Needed for the StateReveal tool
+* ModelSim (or any other HDL simulator)
+  * Needed for simulation
+  * StateMover is tested with ModelSim 10.7a
+  * For other simulators like VCS, the Makefiles under  StateMover/CSR_SIM/ and StateMover/StateLink/SIM/ need to be slighty changed.
 
 ## Installation
 The StateMover flow is tested on an Ubuntu machine on which the following commands are based.
@@ -20,9 +24,17 @@ bash$ cd ~/StateMover/CSR_SIM/
 bash$ make
 ```
 
+* Compile StateLink<sub>SIM</sub> [Not needed for StateMover-only flow]
+```shell
+bash$ cd ~/StateMover/StateLink/SIM/
+# The Makefile uses g++-5 to be compabtible with the libstdc++ library used in ModelSim 10.7a
+# Install g++-5 or change the Makefile if a newer ModelSim version is used
+bash$ make
+```
+
 * Add StateMover to the path
 ```shell
-bash$ export PATH="$PATH:/home/$USER/StateMover/Scripts"
+bash$ export PATH="$PATH:/home/$USER/StateMover/Scripts:/home/$USER/StateMover/StateReveal:/home/$USER/StateMover/StateLink"
 ```
 
 
@@ -57,7 +69,7 @@ vivado% write_verilog -force $outputDir/${projName}_syn_netlist.v -cell $taskNam
 ```
 * Invoke StateReveal
 ```shell
-bash$ $(StateMover_PATH)/StateReveal/insert_capture_registers.py $(projName)_syn_netlist.v $(taskName) > StateReveal_report
+bash$ StateReveal.py $(projName)_syn_netlist.v $(taskName) > StateReveal_report
 ```
 * StateReveal generates a modified netlist named $(projName)_syn_netlist_new.v that should be resynthesized and implemented.
 
