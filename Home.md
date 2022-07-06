@@ -8,7 +8,7 @@ StateMover consists of the following tools/IPs:
 * CSR-SIM: the StateMover backend responsible for reading and writing the simulator state
 * Interruption Logic and TI wrappers: IPs for *safely* stopping the design
 * StateReveal: a tool that detects the presence of *buried state* and adds the required capture logic
-
+* StateLink: a transaction-based co-simulation framework for connecting the part of the design that is moved to a simulator to the rest of the system. 
 
 ## Resources
 * [Getting Started](https://github.com/samehattia/StateMover/wiki/Getting-Started)
