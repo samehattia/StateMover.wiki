@@ -1,5 +1,5 @@
 ## Counter Design Example
-* This section presents an example session in which we use a simple counter to show StateMover in action.
+* This section presents an example session where we use a simple counter to show StateMover in action.
 * The design files of this tutorial are located under `tutorials/counter_tutorial`
 * Make sure that StateMover is installed before proceeding (See [link](https://github.com/samehattia/StateMover/wiki/Getting-Started#installation))
 
@@ -23,11 +23,11 @@ count state is visible as shown in the following figure.
 ### Step 1: Go to the design directory `tutorials/counter_tutorial` and implement the design using Vivado
 * The following command will create the Vivado project under the "counter" directory
 ```shell
-bash$ make hardware_create_project
+bash$ make hardware_create_project # executes the "vivado_create_project" tcl script
 ```
 * The following command will generate the bitstreams, the logic and ram location files, and the implementation netlist under the "counter" directory
 ```shell
-bash$ make hardware_implement
+bash$ make hardware_implement # executes the "vivado_implement" tcl script
 ```
 
 ### Step 2: Open StateMover (SM) Console and program the FPGA with the design
@@ -44,8 +44,8 @@ SM% program
 ### Step 3: Compile and run the simulation on Modelsim
 * The following commands will compile the design files and open Modelsim
 ```shell
-bash$ make compile
-bash$ make run_gui
+bash$ make compile # compiles the design file using "vlog"
+bash$ make run_gui # opens a Modelsim simulation using "vsim"
 ```
 
 * The following command will run the simulation for 3.5s (hardware time)
@@ -94,3 +94,27 @@ vsim> run -all
 ```
 
 ## Memcached Design Example
+* This section presents an example session where we use a Memcached System to show StateMover and StateLink in action.
+* The design files of this tutorial are located under `tutorials/memcached_tutorial`
+* Make sure that StateMover and StateLink are installed before proceeding (See [link](https://github.com/samehattia/StateMover/wiki/Getting-Started#installation))
+
+### Design Description
+* The Memcached system is a complex design with multiple interfaces and multiple clocks. 
+* The system, shown in the following figure, consists of a Memcached server from Xilinx, a DRAM controller, and an Ethernet sub-system. 
+* The Memcached server has an AXI-MM interface to communicate with the DDR memory, which stores the hash table and the values. 
+* The server has also two AXI-ST interfaces to receive Memcached requests and to send Memcached responses from/to the Network
+* In this tutorial, these Memcached requests are coming from a Memcached client running on an Intel x86 CPU. 
+* The SL-AXI wrapper is placed on the AXI-MM interface and the SL-AXIS wrapper is connected to the two AXI-ST interfaces.
+
+<p align="center" width="100%">
+    <img width="80%" src="https://user-images.githubusercontent.com/33555659/178353310-05e3879a-6e1d-416f-b5a3-6caa5fd9a9bf.svg"> 
+</p>
+
+* In this tutorial, we start running the Memcached server (the task) on the FPGA.
+* Then, we use StateMover to set a breakpoint at which the task is safely stopped and its state is read out. 
+* After loading the task state into the simulator, we use StateLink to keep the simulation task connected to the system.
+* The Memcached client received all the responses correctly, where some of the responses were sent from the hardware
+task before stopping it, and the rest of the responses were sent from the simulation task after the task state was moved to
+the simulator.
+
+### Step 1: Go to the design directory `tutorials/memcached_tutorial` and implement the design using Vivado
