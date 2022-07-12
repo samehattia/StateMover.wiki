@@ -117,4 +117,90 @@ vsim> run -all
 task before stopping it, and the rest of the responses were sent from the simulation task after the task state was moved to
 the simulator.
 
-### Step 1: Go to the design directory `tutorials/memcached_tutorial` and implement the design using Vivado
+### Step 1: Go to the design directory `tutorials/memcached_tutorial` and implement the design
+* You can implement the design in the same way as described in Step 1 in the counter tutorial. 
+* But if you intend to use StateMover to move the design state back and forth between the FPGA and the simulator, follow the following steps which leverage the StateReveal tool to be able to create complete checkpoints by capturing the buried state in the hard blocks
+
+#### Step 1.A: Synthesize the design and generates a synthesized netlist
+* The following command will create a Vivado project under the "memcached_syn" directory, synthesize it, and generate a synthesized netlist `memcached_syn_netlist.v` for the Memcached server (the task)
+```shell
+bash$ make hardware_syn # executes the "vivado_syn" tcl script
+```
+
+#### Step 1.B: Invoke StateReveal to add capture registers to the netlist
+* Before invoking StateReveal, you need to concatenate the rest of the design files to the synthesized netlist of the task. Concatenate `memcached_syn/memcached.srcs/sources_1/bd/memcached/synth/memcached.v` (without the `DUT_imp_1OCIMA7` module) and `top.v` to the `memcached_syn_netlist.v` file
+
+* Invoke StateReveal on the concatenated netlist, which creates a modified netlist `memcached_syn_netlist_new.v`
+```shell
+bash$ make StateReveal # invokes the "StateReveal.py" python script
+```
+
+#### Step 1.C: Implement the modified netlist and generate the required files
+* The following command will generate the bitstreams, the logic and ram location files, and the implementation netlist under the "counter" directory
+```shell
+bash$ make hardware_impl # executes the "vivado_impl" tcl script
+```
+
+### Step 2: Open StateMover (SM) Console and program the FPGA with the design
+* The following command will open a Vivado tcl console and source our StateMover tcl script
+```shell
+bash$ StateMover
+```
+	
+* The following command will program the FPGA with the bitstream
+```tcl
+SM% program
+```
+
+### Step 3: Set a breakpoint and run the design using SM Console
+* The following command will set a breakpoint which will interrupt the task after receiving 2000*2 packets
+```tcl
+SM% set_breakpoint 0000_0FA0
+```
+
+* The following command will enable the task clocks and run the design
+```tcl
+SM% run
+```
+
+### Step 4: Run StateLink
+* The following command will run StateLink<sub>HW</sub>
+```shell
+bash$ StateLink -ethernet
+```
+
+### Step 5: Compile and open the simulation on Modelsim
+* The following commands will compile the design files and open Modelsim
+```shell
+bash$ make compile_statelink # compiles the design files of the `task` using "vlog"
+bash$ make run_gui # opens a Modelsim simulation using "vsim", enables the clocks and resets the design
+```
+
+### Step 6: Start the Memcached client
+* The following commands will start the Memcached client which sends 3060 Memcached requests and wait for responses
+```shell
+bash$ cd client
+bash$ sudo ./memcached_mac_client.py # the requests are sent as RAW packets which require sudo access
+```
+
+### Step 7: Readback the hardware state
+* Once the task is stopped (the client stopped receiving responses), read back the task state
+```tcl
+SM% readback_buried_2
+```
+
+### Step 8: Load the hardware state in Modelsim and resume the simulation
+```tcl
+vsim> force sys_tb.load 1,0 10
+vsim> run -all
+```
+
+### Step 9: Compare the received responses with the golden one
+* After all the responses are received by the client, check if they are correct using the following command
+```shell
+bash$ cd client
+bash$ python memtest_compare.py ALLSEQS-pkt.out.txt pkt.out.txt
+```
+
+
+
