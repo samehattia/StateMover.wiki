@@ -163,17 +163,17 @@ SM% set_breakpoint 0000_0FA0
 SM% run
 ```
 
-### Step 4: Run StateLink
-* The following command will run StateLink<sub>HW</sub>
-```shell
-bash$ StateLink -ethernet
-```
-
-### Step 5: Compile and open the simulation on Modelsim
+### Step 4: Compile and open the simulation on Modelsim
 * The following commands will compile the design files and open Modelsim
 ```shell
 bash$ make compile_statelink # compiles the design files of the `task` using "vlog"
 bash$ make run_gui # opens a Modelsim simulation using "vsim", enables the clocks and resets the design
+```
+
+### Step 5: Run StateLink
+* The following command will run StateLink<sub>HW</sub>
+```shell
+bash$ StateLink -ethernet
 ```
 
 ### Step 6: Start the Memcached client
